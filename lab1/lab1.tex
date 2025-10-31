@@ -1,0 +1,132 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb, mathtools, tikz}
+\usepackage[russian,english]{babel}
+\usetikzlibrary{positioning}
+
+\title{Лабараторная работа №1 по Теории Формальных Языков. Вариант 10.}
+\author{Евдосенко Григорий}
+
+
+\newcommand{\critpair}[4]{%
+  #1#2 \text{(возможно переписать по правилам #3 и #4)}
+}
+
+
+\begin{document}
+\selectlanguage{russian}
+
+\maketitle
+
+\section{Исходная SRS}
+\[
+\begin{cases}
+caa \rightarrow ac \\
+acb \rightarrow adb \\
+ad \rightarrow daaa \\
+bd \rightarrow bc
+\end{cases}
+\]
+\section{Доказательство завершимости}
+Разобьём строку $\omega$ на блоки, ограниченные буквами $b$, заметим, что согласно правилам SRS $b$ остаётся на месте при любых применениях правил, такми образом нам необходимо, доказать завершимость каждого отдельного блока $\omega_i$, чтобы изначальная SRS была завершима.
+Для этого определим функцию $g(\theta) = d + \alpha_0 + \alpha_1 * 4 + \alpha_2 * 4^2 + ... + \alpha_n * 4^n +..., \text{где } \theta = ...\underbrace{da^{alpha_n}d....da^{\alpha_2}da^{\alpha_1}da^{\alpha_0}}_n$, все остальные буквы из алфавита игнорируются, оставляя только $a \text{ и } d$.
+Заметим, что $g(\theta)$ задаёт фундированный порядок на всех правилах, кроме $acb \rightarrow adb$:
+\begin{itemize}
+    \item $\theta_1caa\theta_2 \rightarrow \theta_1ac\theta_2, g(\theta_1caa\theta_2) = n, g(\theta_1ac\theta_2) = n - 4^{c}$, где c - количество d в $\theta_2$
+    \item $\theta_1ad\theta_2 \rightarrow \theta_1daaa\theta_2, g(\theta_1ad\theta_2) = n, g(\theta_1daaa\theta_2) = n - 4^{c+1} + 4^{c} = n - 3 ^{c}$, где c - количество d в $\theta_2$
+    \item $\theta_1bd\theta_2 \rightarrow \theta_1bc\theta_2, g(\theta_1bd\theta_2) = g(\theta_2) + g(\theta_1) * 4^{|\theta_2|_{d} + 1} + |\theta_1|_{d} + 1 + |\theta_2|_{d}, g(\theta_1bc\theta_2) = g(\theta_2) + g(\theta_1) * 4^{|\theta_2|_{d}}+ |\theta_1|_{d} + |\theta_2|_{d}$
+\end{itemize}
+Теперь рассмотрим различные варианты строк:
+\subsection{$b(a|c|d)^{*}$}
+В данной строке не существует b справа, следовательно, правило $acb \rightarrow adb$ применить невозможно, завершимость следует из функции $g$
+\subsection{$(\epsilon|b)(a|c|d)^{*}da^{*}b$}
+В правой части буква d "преграждает" путь любых c до b (Не существует правил способных поменять порядок c и d). Завершимость следует из $g$.
+\subsection{$ba^n(d|c)a^mb$}
+Будем считать, что m = 0, а буква перед b - с (Так как у нас конечное число букв a, следовательно, применяя правило 1 или 2 мы дойдём сначала до одного края, потом до другого (Для правила 1 можно ввести $f(\theta) = |\theta|_{a}$, для 3-го можно использовать $g$)).
+Количество букв a: $col_a = 2^{\beta} * p$, также мы знаем, что "перебегания" букв c, d - конечны, посмотрим на количество букв a. После полной "перебежки" d количество увеличивается в 3 раза: $col_a = 3 * 2^{\beta} * p$, при пробежке c количество букв уменьшается в 2 раза:
+$col_a = 3 * 2^{\beta - 1} * p$. Повтояем действия, такми образом из конечности $\beta$ следует конечность переписывая строки $\theta$.
+\subsection{$(\epsilon|b)(a|c|d)^{*}c(a)^{n}b$}
+Eсли $n \neq 2 p$, то в конце переписывания у нас образуется подстрока $cab$, которая оканчивает возможность переписывания данной буквы c. Иначе, 1-e образуется строка $ccb$, которая также никуда не переписывается, 2-е применяется правило 2 $acb \rightarrow adb$.
+Тогда мы переходим к случаю 2, где завершимость уже доказана.
+
+\section{Классы эквивалентности}
+В данной SRS бесконечное количество классов эквивалентности: любая последовательность $b^n$ является нормальной формой и ни во что не переписывается при любой ориентации стрелок.
+\section{Локальная конфлюэнтность}
+Рассмортим строку $caacb \rightarrow accb \text{ или } caacb \rightarrow caadb \rightarrow acdb$. Получены две разных нормальных формы из одинаковой строки, таким образом SRS не является локалько конфлюэнтной.
+\section{Пополнение}
+\subsection{Выбраная SRS}
+\[
+\begin{cases}
+caa \rightarrow ac \\
+adb \rightarrow acb \\
+daaa \rightarrow ad \\
+bd \rightarrow bc
+\end{cases}
+\]
+\subsection{Фундированный порядок}
+Для слов $\omega_{1}, \omega_{2}, \text{где} \omega_{1} > \omega_{2}, \text{если} f(\omega_1) > f(\omega_2), \text{где} f(\omega) = {\|\omega\|}_{a} + 2 * {\|omega\|}_{d}$.\\
+Проверим для каждого правила: \\
+\begin{itemize}
+    \item $\omega_{1}caa\omega_{2} \rightarrow \omega_{1}ac\omega_{2}, \text{тогда} f(\omega_{1}caa\omega_{2}) - f(\omega_{1}ac\omega_{2})= f(\omega_{1}) + 2 + f(\omega_{2}) - f(\omega_{1}) - 1 - f(\omega_{2}) = 1 > 0 \Rightarrow f(\omega_{1}caa\omega_{2}) > f(\omega_{1}ac\omega_{2})$ - монотонно уменьшается\\
+    \item $\omega_{1}adb\omega_{2} \rightarrow \omega_{1}acb\omega_{2}, \text{тогда} f(\omega_{1}adb\omega_{2}) - f(\omega_{1}acb\omega_{2})= f(\omega_{1}) + 3 + f(\omega_{2}) - f(\omega_{1}) - 1 - f(\omega_{2}) = 2 > 0 \Rightarrow f(\omega_{1}adb\omega_{2}) > f(\omega_{1}acb\omega_{2})$ - монотонно уменьшается\\
+    \item $\omega_{1}daaa\omega_{2} \rightarrow \omega_{1}ad\omega_{2}, \text{тогда} f(\omega_{1}daaa\omega_{2}) - f(\omega_{1}ad\omega_{2})= f(\omega_{1}) + 5 + f(\omega_{2}) - f(\omega_{1}) - 3 - f(\omega_{2}) = 2 > 0 \Rightarrow f(\omega_{1}daaa\omega_{2}) > f(\omega_{1}ad\omega_{2})$ - монотонно уменьшается\\
+    \item $\omega_{1}bd\omega_{2} \rightarrow \omega_{1}bc\omega_{2}, \text{тогда} f(\omega_{1}bd\omega_{2}) - f(\omega_{1}bc\omega_{2})= f(\omega_{1}) + 2 + f(\omega_{2}) - f(\omega_{1}) - 0 - f(\omega_{2}) = 2 > 0 \Rightarrow f(\omega_{1}daaa\omega_{2}) > f(\omega_{1}ad\omega_{2})$ - монотонно уменьшается
+\end{itemize}
+Следовательно, SRS завершима.
+\subsection{Критические пары и новые правила переписывания}
+\subsubsection{Первая итерация}
+\begin{enumerate}
+    \item $\critpair{ca}{adb}{1}{2}$ $caadb \rightarrow acdb$, где $f(acdb) = 3$
+        $caadb \rightarrow caacb \rightarrow accb$, где $f(accb) = 1$
+        Тогда новое правило будет: $acdb \rightarrow accb$, данное правило пораждает новую критическую пару $\critpair{ca}{acdb}{1}{5}$
+    \item $\critpair{daa}{adb}{3}{2}$, $daaadb \rightarrow addb, \text{где} f(addb) = 5$, $daaadb \rightarrow adcb, \text{где } f(adcb) = 3$, таким образом пораждается новая критическая пара $\critpair{daa}{addb}{3}{6}$. Можно заметить, что следующее правило, которое будет получено из данной критической пары, левая тоже будет начинаться на a, таким образом из получившегося правила получится новая критическая пара, где можно будет применить правило 3 и новое, следовательно, данная SRS непополняема.
+    \item $\critpair{bd}{aaa}{4}{3}$, $bdaaa \rightarrow bcaaa \rightarrow baca, \text{где } f(baca)=2$, $bdaaa \rightarrow bad, \text{где } f(bad)=3$
+\end{enumerate}
+\subsubsection{Обновлённая SRS}
+\[
+\begin{cases}
+    caa \rightarrow ac \\
+    adb \rightarrow acb \\
+    daaa \rightarrow ad \\
+    bd \rightarrow bc \\
+    acdb \rightarrow accb \\
+    addb \rightarrow adcb \\
+    bad \rightarrow baca
+\end{cases}
+\]
+\subsubsection{Вторая итерация}
+\begin{enumerate}
+    \item $\critpair{ca}{acdb}{1}{5}$, $caacdb \rightarrow accdb, \text{где } f(accdb) = 3$, $caacdb \rightarrow caccb, \text{где } f(caccb) = 1$, новое правило: $accdb \rightarrow caccb$
+    \item $\critpair{ca}{addb}{1}{6}$, $caaddb \rightarrow acddb, \text{где } f(acddb) = 5$, $caaddb \rightarrow caadcb \rightarrow acdcb, \text{где } f(acdcb) = 3$, новое правило $acddb \rightarrow acdcb$
+    \item $\critpair{ba}{daaa}{7}{3}$, $badaaa \rightarrow bacaaaa \rightarrow baacaa \rightarrow baaac, \text{где } f(baaac) = 3$, $badaaa \rightarrow baad, \text{где } f(baad) = 4$, новое правило $baad \rightarrow baaac$
+    \item $\critpair{b}{addb}{7}{6}$, $baddb \rightarrow bacadb, \text{где } f(bacadb) = 4$, $baddb \rightarrow badcb \rightarrow bacacb, \text{где } f(bacacb) = 2$, новое правило $bacadb \rightarrow bacacb$
+\end{enumerate}
+\subsubsection{Полученная SRS}
+\[
+\begin{cases}
+    caa \rightarrow ac \\
+    adb \rightarrow acb \\
+    daaa \rightarrow ad \\
+    bd \rightarrow bc \\
+    acdb \rightarrow accb \\
+    addb \rightarrow adcb \\
+    bad \rightarrow baca \\
+    accdb \rightarrow caccb \\
+    acddb \rightarrow acdcb \\
+    baad \rightarrow baaac \\
+    bacadb \rightarrow bacacb
+\end{cases}
+\]
+\subsection{Про непополняемость}
+Я не уверен нужно ли доказывать, что система непополняемая при любой ориентации стрелок, но ситуация аналогична, потому что всегда существуют пересечения и SRS устроена таким образом, чтобы "выталкивать" это пересечение в начало, что порождает новую критическую пару
+
+\section{Тестирование}
+В результате фазз-тестирования получилось, что классы эквивалентности остались неизменными. Для метаморфного тестирование были выбраны следующие инварианты: 
+\begin{enumerate}
+    \item Если $\theta_1 \rightarrow \theta_2$, то $|\theta_1|_b = |\theta_2|_b$
+    \item Если $\theta_1 \rightarrow \theta_2$, то $|\theta_1|_c + |\theta_1|_d = |\theta_2|_c + |\theta_2|_d$
+    \item Если $\theta_1 \rightarrow \theta_2$, то если $|\theta_1|_a > 0$, то $|\theta_2|_a > 0$, иначе если $|\theta_1|_a = 0$, то $|\theta_2|_a = 0$
+\end{enumerate}
+
+\end{document}
